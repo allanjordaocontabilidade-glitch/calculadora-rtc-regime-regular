@@ -22,6 +22,8 @@ public class CorsConfig {
             "https://nexcontabil-online.vercel.app",
             "https://nexcontabil-online-git-f-45e486-allanjordaocontabilidade-glitch.vercel.app",
             "https://nexcontabil-online-git-f-eadd9a-allanjordaocontabilidade-glitch.vercel.app",
+            "https://nexcontabil-online-2sqgqp8y0-allanjordaocontabilidade-glitch.vercel.app",
+            "https://nexcontabil-online-git-r-ccdc29-allanjordaocontabilidade-glitch.vercel.app",
             "http://localhost:3000",
             "http://127.0.0.1:3000"
         ));
