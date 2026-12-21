@@ -54,6 +54,7 @@ import br.gov.serpro.rtc.domain.repository.ClassificacaoTributariaRepository;
 import br.gov.serpro.rtc.domain.repository.GrupoAtorRepository;
 import br.gov.serpro.rtc.domain.repository.GrupoDfeRepository;
 import br.gov.serpro.rtc.domain.repository.NbsAplicavelRepository;
+import br.gov.serpro.rtc.domain.repository.NcmAplicavelRepository;
 import br.gov.serpro.rtc.domain.repository.NbsRepository;
 import br.gov.serpro.rtc.domain.repository.NcmRepository;
 import br.gov.serpro.rtc.domain.repository.RedutorCompraGovernamentalRepository;
@@ -100,6 +101,7 @@ public class DadosAbertosService {
     private final ClassificacaoTributariaService classificacaoTributariaService;
     private final ClassificacaoTributariaRepository classificacaoTributariaRepository;
     private final NbsAplicavelRepository nbsAplicavelRepository;
+    private final NcmAplicavelRepository ncmAplicavelRepository;
     private final NcmRepository ncmRepository;
     private final NbsRepository nbsRepository;
     private final RedutorCompraGovernamentalRepository redutorCompraGovernamentalRepository;
@@ -742,6 +744,24 @@ public class DadosAbertosService {
         resultado.addAll(vinculados);
         resultado.addAll(semVinculo);
         return resultado;
+    }
+
+    /**
+     * Lista as classificações tributárias vinculadas ao NCM informado,
+     * considerando anexos, exceções e vigência da tabela oficial.
+     *
+     * Classificações sem vínculo explícito não são presumidas: a lista vazia
+     * significa que a API não encontrou enquadramento automático para esse NCM.
+     */
+    public List<String> listarClassificacaoAplicavelPorNcm(String ncm, LocalDate data) {
+        validarNcm(ncm);
+        if (ncm.length() != 8) {
+            throw new ValidationException("O campo NCM deve ter exatamente 8 dígitos.");
+        }
+        if (!ncmRepository.existeNcm(ncm, data)) {
+            throw new NcmNaoEncontradaException(ncm, data);
+        }
+        return ncmAplicavelRepository.listarClassificacoesVinculadasPorNcm(ncm, data);
     }
 
     public TipoWarningDadosSimulados getWarningDadosSimuladosPorData(LocalDate data) {
