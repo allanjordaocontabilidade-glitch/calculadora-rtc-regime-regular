@@ -17,6 +17,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 
 import br.gov.serpro.rtc.domain.service.dadosabertos.DadosAbertosService;
+import br.gov.serpro.rtc.api.model.output.dadosabertos.ClassificacaoTributariaDadosAbertosOutput;
 import br.gov.serpro.rtc.domain.service.exception.AliquotaNaoEncontradaException;
 
 @SpringBootTest
@@ -97,8 +98,13 @@ class DadosAbertosServiceTest {
     }
 
     @Test
-    void listarClassificacaoAplicavelPorNcm() {
-        assertThat(dadosAbertosService.listarClassificacaoAplicavelPorNcm(NCM, DATA)).isNotNull();
+    void listarClassificacaoAplicavelPorNcmRetornaSomenteCodigosCbsIbs() {
+        var candidatos = dadosAbertosService.listarClassificacaoAplicavelPorNcm("24021000", DATA);
+        var classificacoesCbsIbs = dadosAbertosService.consultarClassificacoesTributariasCbsIbs(DATA).stream()
+                .map(ClassificacaoTributariaDadosAbertosOutput::getCodigo)
+                .toList();
+        assertThat(candidatos).isNotNull();
+        assertThat(classificacoesCbsIbs).containsAll(candidatos);
     }
 
     @Test
