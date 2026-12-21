@@ -1550,6 +1550,25 @@ public interface DadosAbertosControllerOpenApi {
         LocalDate data);
         
     @Operation(
+        summary = "Classificações de Imposto Seletivo aplicáveis por NCM",
+        description = "Lista os códigos cClassTrib do Imposto Seletivo cujos anexos vigentes contemplam o NCM informado, respeitando exceções e vigência."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Consulta realizada com sucesso",
+            content = @Content(mediaType = APPLICATION_JSON_VALUE, schema = @Schema(implementation = String.class))),
+        @ApiResponse(responseCode = "400", description = "NCM inválido ou ausente",
+            content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ProblemDetail.class))),
+        @ApiResponse(responseCode = "404", description = "NCM não encontrado",
+            content = @Content(mediaType = APPLICATION_PROBLEM_JSON_VALUE, schema = @Schema(implementation = ProblemDetail.class)))
+    })
+    ResponseEntity<List<String>> listarClassificacoesImpostoSeletivoPorNcm(
+        @Parameter(description = "Código NCM de 8 dígitos, sem formatação", example = "24021000", required = true)
+        @Pattern(regexp = "^\\d{8}$", message = "O código NCM deve conter exatamente 8 dígitos")
+        String ncm,
+        @Parameter(description = "Data de vigência no padrão ISO 8601 (yyyy-MM-dd)", example = "2027-03-10", required = true)
+        LocalDate data);
+
+    @Operation(
         summary = "Alíquota Padrão ou de Referência para IBS Estadual",
         description = "Obtém a alíquota padrão ou de referência para IBS Estadual"
     )
