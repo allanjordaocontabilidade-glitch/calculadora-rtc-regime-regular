@@ -764,6 +764,21 @@ public class DadosAbertosService {
         return ncmAplicavelRepository.listarClassificacoesVinculadasPorNcm(ncm, data);
     }
 
+    /**
+     * Lista as classificações tributárias do Imposto Seletivo vinculadas ao NCM
+     * informado, considerando anexos, exceções e vigência da tabela oficial.
+     */
+    public List<String> listarClassificacaoImpostoSeletivoAplicavelPorNcm(String ncm, LocalDate data) {
+        validarNcm(ncm);
+        if (ncm.length() != 8) {
+            throw new ValidationException("O campo NCM deve ter exatamente 8 dígitos.");
+        }
+        if (!ncmRepository.existeNcm(ncm, data)) {
+            throw new NcmNaoEncontradaException(ncm, data);
+        }
+        return ncmAplicavelRepository.listarClassificacoesIsVinculadasPorNcm(ncm, data);
+    }
+
     public TipoWarningDadosSimulados getWarningDadosSimuladosPorData(LocalDate data) {
         LocalDate dataLimite = LocalDate.of(2027, 1, 1);
         
