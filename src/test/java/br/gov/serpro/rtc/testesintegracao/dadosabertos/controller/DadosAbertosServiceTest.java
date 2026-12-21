@@ -97,6 +97,11 @@ class DadosAbertosServiceTest {
     }
 
     @Test
+    void listarClassificacaoAplicavelPorNcm() {
+        assertThat(dadosAbertosService.listarClassificacaoAplicavelPorNcm(NCM, DATA)).isNotNull();
+    }
+
+    @Test
     void consultarSituacoesTributariasImpostoSeletivo() {
         assertThat(dadosAbertosService.consultarSituacoesTributarias(ID_ST_IMPOSTO_SELETIVO, DATA)).isNotNull();
     }
