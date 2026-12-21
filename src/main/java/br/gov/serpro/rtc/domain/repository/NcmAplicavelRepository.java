@@ -7,6 +7,7 @@ import java.time.LocalDate;
 
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.NativeQuery;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -92,4 +93,28 @@ public interface NcmAplicavelRepository extends JpaRepository<NcmAplicavel, Long
     boolean tem(
             @Param("idClassificacaoTributaria") Long idClassificacaoTributaria,
             @Param("data") LocalDate data);
+
+    /**
+     * Lista classificações tributárias cujo anexo vigente contempla o NCM
+     * informado. Respeita códigos-pai e exceções vigentes do anexo.
+     */
+    @NativeQuery(value = """
+        SELECT DISTINCT ct.CLTR_CD
+          FROM NCM_APLICAVEL n
+          JOIN CLASSIFICACAO_TRIBUTARIA ct ON ct.CLTR_ID = n.NCMA_CLTR_ID
+          LEFT JOIN EXCECAO_NCM_APLICAVEL e ON e.ENCM_NCMA_ID = n.NCMA_ID
+            AND :data BETWEEN e.ENCM_INICIO_VIGENCIA AND COALESCE(e.ENCM_FIM_VIGENCIA, :data)
+            AND e.ENCM_NCM_CD = SUBSTRING(:ncm, 1, LENGTH(e.ENCM_NCM_CD))
+         WHERE n.NCMA_NCM_CD = SUBSTRING(:ncm, 1, LENGTH(n.NCMA_NCM_CD))
+           AND :data BETWEEN n.NCMA_INICIO_VIGENCIA AND COALESCE(n.NCMA_FIM_VIGENCIA, :data)
+           AND :data BETWEEN ct.CLTR_INICIO_VIGENCIA AND COALESCE(ct.CLTR_FIM_VIGENCIA, :data)
+           AND e.ENCM_ID IS NULL
+           AND LENGTH(n.NCMA_NCM_CD) <= 8
+         ORDER BY ct.CLTR_CD
+    """)
+    @Cacheable(cacheNames = "NcmAplicavelRepository.listarClassificacoesVinculadasPorNcm")
+    List<String> listarClassificacoesVinculadasPorNcm(
+            @Param("ncm") String ncm,
+            @Param("data") LocalDate data);
+
 }
