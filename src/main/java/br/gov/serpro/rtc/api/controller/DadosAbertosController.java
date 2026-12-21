@@ -251,6 +251,14 @@ public class DadosAbertosController implements DadosAbertosControllerOpenApi {
     }
 
     @Override
+    @GetMapping("/classificacoes-tributarias/ncm")
+    public ResponseEntity<List<String>> listarClassificacoesTributariasPorNcm(
+            @RequestParam String ncm,
+            @RequestParam LocalDate data) {
+        return ResponseEntity.ok(dadosAbertosService.listarClassificacaoAplicavelPorNcm(ncm, data));
+    }
+
+    @Override
     @GetMapping("/nbs/lista")
     public ResponseEntity<List<NbsListaDadosAbertosOutput>> listarNbs(
         @RequestParam LocalDate data) {
